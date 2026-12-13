@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEV ARMY Guild Tracker</title>
+<style>
+body {
+  background:#101525;
+  color:white;
+  font-family:Arial;
+  padding:20px;
+}
+.card {
+  background:#1b263b;
+  padding:20px;
+  margin:15px 0;
+  border-radius:15px;
+}
+input,button {
+  padding:13px;
+  margin:5px 0;
+  border-radius:8px;
+  border:0;
+}
+input {width:90%;}
+button {
+  background:orange;
+  font-weight:bold;
+}
+h1 {color:orange;}
+</style>
+</head>
+<body>
+
+<h1>🔥 DEV ARMY</h1>
+<h2>Guild Glory Tracker</h2>
+
+<div class="card">
+<h3>Guild Overview</h3>
+
+<p>Guild Name: DEV ARMY</p>
+
+<p>Current Glory: <span id="glory">23490</span></p>
+
+<p>Target: 100000</p>
+
+<p>Remaining: <span id="remaining">76510</span></p>
+
+<p>Progress: <span id="progress">23.49</span>%</p>
+
+<input id="gain" type="number" placeholder="Today's Glory">
+<br>
+<button onclick="addGlory()">Add Glory</button>
+</div>
+
+<div class="card">
+<h3>Member Contributions</h3>
+
+<input id="name" placeholder="Player Name">
+<input id="points" type="number" placeholder="Player Glory">
+
+<button onclick="addMember()">Add Member</button>
+
+<div id="members"></div>
+</div>
+
+<script>
+let glory = Number(localStorage.glory || 23490);
+let members = JSON.parse(localStorage.members || "[]");
+
+function update() {
+ document.getElementById("glory").innerText=glory;
+ document.getElementById("remaining").innerText=Math.max(0,100000-glory);
+ document.getElementById("progress").innerText=(glory/100000*100).toFixed(2);
+ localStorage.glory=glory;
+}
+
+function addGlory() {
+ let n=Number(document.getElementById("gain").value);
+ if(n>0) {
+ glory+=n;
+ update();
+ document.getElementById("gain").value="";
+ }
+}
+
+function addMember() {
+ let name=document.getElementById("name").value.trim();
+ let points=Number(document.getElementById("points").value);
+ if(name && points>=0) {
+ members.push({name,points});
+ localStorage.members=JSON.stringify(members);
+ showMembers();
+ document.getElementById("name").value="";
+ document.getElementById("points").value="";
+ }
+}
+
+function showMembers() {
+ document.getElementById("members").innerHTML=
+ members.map(m=>`<p>${m.name} : ${m.points} Glory</p>`).join("");
+}
+
+update();
+showMembers();
+</script>
+
+</body>
+</html>
